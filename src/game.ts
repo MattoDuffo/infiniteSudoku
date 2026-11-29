@@ -1,5 +1,5 @@
 /** Pure game model: all functions return new Game objects. */
-import { bit, CELL_HOUSES, digitsOf, HOUSES, PEERS } from './engine/grid'
+import { ALL, bit, CELL_HOUSES, digitsOf, HOUSES, PEERS } from './engine/grid'
 import { applyStep, findStep, initState, type Step } from './engine/techniques'
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5
@@ -124,9 +124,24 @@ export function candidatesFor(values: number[]): number[] {
   return initState(values).cands
 }
 
-export function fillNotes(g: Game): Game {
+/** Writes only the possible candidates into every empty cell. */
+export function solveNotes(g: Game): Game {
   const cands = candidatesFor(g.values)
   const notes = g.notes.map((n, i) => (g.values[i] ? n : cands[i]))
+  return commit(g, { notes })
+}
+
+/**
+ * Toggles all nine notes in every empty cell. Cells whose notes the player has
+ * edited (anything other than no notes or all nine) are left untouched.
+ * Fills when any untouched empty cell has no notes; otherwise clears them.
+ */
+export function fillNotes(g: Game): Game {
+  const open = g.values.map((v, i) => !v && (g.notes[i] === 0 || g.notes[i] === ALL)).map((ok, i) => (ok ? i : -1)).filter((i) => i >= 0)
+  if (!open.length) return g
+  const fill = open.some((i) => g.notes[i] === 0)
+  const notes = g.notes.slice()
+  for (const i of open) notes[i] = fill ? ALL : 0
   return commit(g, { notes })
 }
 

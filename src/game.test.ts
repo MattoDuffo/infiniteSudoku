@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { generate } from './engine/generator'
 import { mulberry32 } from './engine/rng'
-import { applyHint, erase, fillNotes, getHint, input, isSolved, newGame, redo, undo } from './game'
+import { applyHint, erase, fillNotes, solveNotes, getHint, input, isSolved, newGame, redo, undo } from './game'
 
 const opt = { autoRemoveNotes: true, countMistakes: true }
 
@@ -10,7 +10,7 @@ describe('game', () => {
     for (const [k, withNotes] of [[1, false], [2, true], [3, true], [4, false]] as const) {
       const p = generate(k as 1 | 2 | 3 | 4, mulberry32(99 + k))
       let g = newGame({ ...p, difficulty: k as 1, kind: 'random' })
-      if (withNotes) g = fillNotes(g)
+      if (withNotes) g = solveNotes(g)
       for (let n = 0; n < 400 && !isSolved(g); n++) {
         const h = getHint(g)
         expect(h.kind).toBe('step')
@@ -45,5 +45,19 @@ describe('game', () => {
     expect(g.notes[b] & (1 << (d - 1))).toBeTruthy()
     g = input(g, [a], d, 'pen', opt)
     expect(g.notes[b] & (1 << (d - 1))).toBe(0)
+  })
+
+  it('fill notes toggles all nine notes but leaves edited cells alone', () => {
+    const p = generate(1, mulberry32(7))
+    let g = newGame({ ...p, difficulty: 1, kind: 'random' })
+    const empty = g.values.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0)
+    const [a] = empty
+    g = input(g, [a], 5, 'notes', opt)
+    g = fillNotes(g)
+    expect(g.notes[a]).toBe(1 << 4)
+    for (const i of empty.slice(1)) expect(g.notes[i]).toBe(0x1ff)
+    g = fillNotes(g)
+    expect(g.notes[a]).toBe(1 << 4)
+    for (const i of empty.slice(1)) expect(g.notes[i]).toBe(0)
   })
 })
