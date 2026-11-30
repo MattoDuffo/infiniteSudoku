@@ -124,20 +124,24 @@ export function candidatesFor(values: number[]): number[] {
   return initState(values).cands
 }
 
-/** Writes only the possible candidates into every empty cell. */
-export function solveNotes(g: Game): Game {
+const ALL_CELLS = Array.from({ length: 81 }, (_, i) => i)
+
+/** Writes only the possible candidates into the given empty cells (all cells when none given). */
+export function solveNotes(g: Game, cells: number[] = []): Game {
+  const target = new Set(cells.length ? cells : ALL_CELLS)
   const cands = candidatesFor(g.values)
-  const notes = g.notes.map((n, i) => (g.values[i] ? n : cands[i]))
-  return commit(g, { notes })
+  const notes = g.notes.map((n, i) => (g.values[i] || !target.has(i) ? n : cands[i]))
+  return notes.every((n, i) => n === g.notes[i]) ? g : commit(g, { notes })
 }
 
 /**
- * Toggles all nine notes in every empty cell. Cells whose notes the player has
- * edited (anything other than no notes or all nine) are left untouched.
- * Fills when any untouched empty cell has no notes; otherwise clears them.
+ * Toggles all nine notes in the given empty cells (all cells when none given).
+ * Cells whose notes the player has edited (anything other than no notes or all
+ * nine) are left untouched. Fills when any untouched empty cell has no notes;
+ * otherwise clears them.
  */
-export function fillNotes(g: Game): Game {
-  const open = g.values.map((v, i) => !v && (g.notes[i] === 0 || g.notes[i] === ALL)).map((ok, i) => (ok ? i : -1)).filter((i) => i >= 0)
+export function fillNotes(g: Game, cells: number[] = []): Game {
+  const open = (cells.length ? cells : ALL_CELLS).filter((i) => !g.values[i] && (g.notes[i] === 0 || g.notes[i] === ALL))
   if (!open.length) return g
   const fill = open.some((i) => g.notes[i] === 0)
   const notes = g.notes.slice()
