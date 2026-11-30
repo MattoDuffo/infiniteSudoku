@@ -60,4 +60,16 @@ describe('game', () => {
     expect(g.notes[a]).toBe(1 << 4)
     for (const i of empty.slice(1)) expect(g.notes[i]).toBe(0)
   })
+
+  it('fill and solve notes only touch the selected cells when given', () => {
+    const p = generate(1, mulberry32(11))
+    let g = newGame({ ...p, difficulty: 1, kind: 'random' })
+    const [a, b] = g.values.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0)
+    g = fillNotes(g, [a])
+    expect(g.notes[a]).toBe(0x1ff)
+    expect(g.notes[b]).toBe(0)
+    g = solveNotes(g, [b])
+    expect(g.notes[b]).not.toBe(0)
+    expect(g.notes[a]).toBe(0x1ff)
+  })
 })
