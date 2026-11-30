@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { bit, HOUSES, houseName } from '../engine/grid'
 import { TECH_INFO } from '../engine/techniques'
 import {
-  applyHint, completedHouses, DIFF_NAMES, erase, fillNotes, getHint, input, isGiven, isSolved, redo, remaining, undo,
+  applyHint, completedHouses, DIFF_NAMES, erase, fillNotes, getHint, input, isGiven, isSolved, redo, remaining, solveNotes, undo,
   wrongCells, type Game, type Hint, type Mode,
 } from '../game'
 import { tap } from '../haptics'
@@ -10,7 +10,7 @@ import { formatTime, parseDateKey, type Settings } from '../store'
 import type { WinResult } from './App'
 import { Board, type BoardHighlight } from './Board'
 import {
-  IconBack, IconCheck, IconClose, IconErase, IconFill, IconHint, IconMore, IconPause, IconPlay, IconRedo, IconRestart, IconShare, IconUndo,
+  IconBack, IconCheck, IconClose, IconErase, IconFill, IconHint, IconMore, IconNotes, IconPause, IconPlay, IconRedo, IconRestart, IconShare, IconUndo,
 } from './icons'
 
 interface Props {
@@ -293,7 +293,8 @@ export function GameScreen({ game, settings, onChange, onWin, onHome, next }: Pr
               <button class="tool" onClick={() => { tap(); commit(undo(game)) }} disabled={!game.history.length}><IconUndo /><span>Undo</span></button>
               <button class="tool" onClick={() => { tap(); commit(redo(game)) }} disabled={!game.future.length}><IconRedo /><span>Redo</span></button>
               <button class="tool" onClick={onErase}><IconErase /><span>Erase</span></button>
-              <button class="tool" onClick={() => { tap(); commit(fillNotes(game)) }}><IconFill /><span>Fill notes</span></button>
+              <button class="tool" onClick={() => { tap(); commit(fillNotes(game)) }}><IconNotes /><span>Fill notes</span></button>
+              <button class="tool" onClick={() => { tap(); commit(solveNotes(game)) }}><IconFill /><span>Solve notes</span></button>
               <button class="tool" onClick={openHint}><IconHint /><span>Hint</span></button>
             </div>
             <div class="modes" role="tablist">
